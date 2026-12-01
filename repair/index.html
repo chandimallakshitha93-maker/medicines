@@ -77,6 +77,8 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
       <option value="all">සියල්ල · All</option>
     </select>
     <button onclick="exportCSV()">⬇ Excel (CSV)</button>
+    <button onclick="printRegister(false)">🖨 ටික් ලේඛනය · Tick register</button>
+    <button onclick="printRegister(true)">🖨 හිස් ටික් පත්‍රය · Blank tick sheet</button>
   </div>
   <div class="card" style="padding:0;overflow-x:auto">
     <table><thead><tr><th>Tag</th><th>භාණ්ඩය · Item</th><th class="hidem">Inv. no.</th><th class="hidem">ඒකකය · Unit</th><th>ඊළඟ පියවර · Next step</th><th>දින · Days</th></tr></thead><tbody id="rows"></tbody></table>
@@ -250,6 +252,24 @@ function printCase(id){const c=find(id),st=state(c);
   pw(`<h2 style="margin:0">අලුත්වැඩියා / අපහරණ පත්‍රය · Repair / Condemn Case Sheet</h2><p style="margin:4px 0 10px">ප්‍රාදේශීය රෝහල, ගන්තුන · Divisional Hospital, Ganthuna</p>
   <table><tr><th>Tag</th><td>${esc(c.ytag)} ${esc(c.rtag||'')}</td><th>Type</th><td>${TYPES[c.type][1]}</td></tr><tr><th>Item</th><td>${esc(c.item)} ${c.qty>1?'× '+esc(c.qty):''}</td><th>Inv. no.</th><td>${esc(c.inv)}</td></tr><tr><th>Unit</th><td>${esc(c.unit)}</td><th>Model / Serial</th><td>${esc(c.model)}</td></tr><tr><th>Fault</th><td colspan="3">${esc(c.fault)}</td></tr><tr><th>Reported</th><td>${esc(c.date)}</td><th>Days</th><td>${days(c.date)}</td></tr></table><br>
   <table><tr><th>#</th><th>Step</th><th>Document</th><th>Ref. no.</th><th>Date</th><th>Done</th><th>Note</th></tr>${rows}</table><br><br><p>.................................................<br>වෛද්‍ය නිලධාරී භාරව · Medical Officer in charge</p>`)}
+
+const REGCOLS=[["1","කහ ටැගය","Yellow tag",c=>["y"]],["2","ඉල්ලීම / ලිපිය","Request / letter",c=>c.type==3?["p47"]:["lm","lt"]],["3","RDHS / ජෛව වෛද්‍ය","RDHS / Biomed visit",c=>c.type==3?null:["rd","bu"]],["4","අලුත්වැඩියා? ඔව් / නැත","Repaired? Y / N",c=>c.type==3?null:["d1"]],["5","වාර්තාව","Maint. / Biomed report",c=>c.type==3?null:["mr","br"]],["6","පොදු 47 + කමිටු","Podu 47 + committee",c=>c.type==1?["p47"]:null],["7","රතු ටැගය","Red tag",c=>["r"]],["8","අපහරණ කමිටුව R T S D","Committee R T S D",c=>["cb","d2"]],["9","RDHS අනුමැතිය","RDHS approval",c=>c.decision==="D"||c.decision==="R"?null:["ap"]],["10","ක්‍රියාව","Repair / Transfer / Sale / Destroy",c=>["rr","tt","ss","dd"]],["11","ඉන්වෙන්ටරියෙන් ඉවත්","Removed from inventory",c=>c.decision==="R"?null:["inv"]]];
+function regCell(c,col){const keys=col[3](c);if(!keys)return '<td class="na">—</td>';
+  if(c.outcome==="repaired"&&!["y","lm","lt","rd","bu","d1"].some(k=>keys.includes(k)))return '<td class="na">—</td>';
+  if(keys.includes("d1")){const d=c.done.d1;return `<td>${d&&d.ok?(c.outcome==="repaired"?'<b class="ok">✔ ඔව් Y</b>':'<b class="no">✘ නැත N</b>')+`<small>${esc(d.date||"")}</small>`:'☐ Y &nbsp; ☐ N'}</td>`}
+  if(keys.includes("d2")){const d=c.done.d2;return `<td>${d&&d.ok?`<b class="ok">✔ ${c.decision}</b><small>${esc(d.date||"")}</small>`:'R &nbsp;T &nbsp;S &nbsp;D'}</td>`}
+  const k=keys.find(x=>c.done[x]&&c.done[x].ok);if(k){const d=c.done[k];return `<td><b class="ok">✔</b><small>${esc(d.date||"")}${d.ref?"<br>"+esc(d.ref):""}</small></td>`}
+  return '<td><span class="bx"></span></td>'}
+function printRegister(blank){const list=blank?[]:DB.cases.slice().sort((a,b)=>a.created-b.created);const per=12;const total=Math.max(per,Math.ceil((list.length+3)/per)*per);
+  const TY={1:"NB",2:"B",3:"BM"};let rows="";for(let i=0;i<total;i++){const c=list[i];
+    if(c){const st=state(c);rows+=`<tr><td>${i+1}</td><td>${esc(c.date)}</td><td><b>${esc(c.item)}</b>${c.qty>1?" × "+esc(c.qty):""}<small>${esc(c.inv||"")} ${esc(c.ytag||"")}</small></td><td>${esc(c.unit||"")}</td><td>${TY[c.type]}</td>${REGCOLS.map(col=>regCell(c,col)).join("")}<td>${st.closed?"✔ "+esc(endText(c).split(" · ").pop()):""}</td></tr>`}
+    else rows+=`<tr class="bl"><td>${i+1}</td><td></td><td></td><td></td><td>NB B BM</td>${REGCOLS.map(col=>col[0]==="4"?'<td>☐ Y &nbsp; ☐ N</td>':col[0]==="8"?'<td>R &nbsp;T &nbsp;S &nbsp;D</td>':'<td><span class="bx"></span></td>').join("")}<td></td></tr>`}
+  const head=`<tr><th>#</th><th>දිනය<br>Date</th><th>භාණ්ඩය · Item<br><small>Inv. no. · Tag</small></th><th>ඒකකය<br>Unit</th><th>වර්ගය<br>Type</th>${REGCOLS.map(c=>`<th><i>${c[0]}</i>${c[1]}<br><small>${c[2]}</small></th>`).join("")}<th>වසා දැමූ දිනය / අත්සන<br><small>Closed / Sign</small></th></tr>`;
+  const css=`<style>@page{size:A4 landscape;margin:8mm}body{font-size:10px}h2{margin:0;font-size:16px}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #444;padding:3px;text-align:center;vertical-align:middle;font-size:9.5px;line-height:1.15}th{background:#E8F0EE;font-size:8.6px}th i{display:block;font-style:normal;background:#0B5C52;color:#fff;border-radius:3px;margin:0 auto 2px;width:16px}td:nth-child(3){text-align:left}tr{height:30px}small{display:block;color:#555;font-size:7.5px}.na{color:#999;background:#f3f3f3}.ok{color:#1B5E20}.no{color:#C62828}.bx{display:inline-block;width:12px;height:12px;border:1.4px solid #222;border-radius:2px}col.c1{width:3%}col.c2{width:6%}col.c3{width:15%}col.c4{width:6%}col.c5{width:4%}col.c6{width:5.5%}col.c7{width:7%}.key{font-size:8.5px;margin:4px 0 6px}</style>`;
+  const cols=`<colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5">${REGCOLS.map(()=>'<col class="c6">').join("")}<col class="c7"></colgroup>`;
+  pw(css+`<h2>අලුත්වැඩියා හා අපහරණ ටික් ලේඛනය · Repair &amp; Condemn Tick Register</h2><div>ප්‍රාදේශීය රෝහල, ගන්තුන · Divisional Hospital, Ganthuna ${blank?"":"· printed "+today()}</div>
+  <div class="key"><b>Type:</b> NB = ජෛව වෛද්‍ය නොවන Non-biomedical · B = ජෛව වෛද්‍ය Biomedical · BM = ගොඩනැගිලි ද්‍රව්‍ය Building materials &nbsp;|&nbsp; ☐ = ටික් කර දිනය ලියන්න · tick &amp; write the date &nbsp;|&nbsp; — = not needed &nbsp;|&nbsp; R අලුත්වැඩියාව Repair · T මාරු Transfer · S විකිණීම Sale · D විනාශය Destroy (on the spot, no RDHS approval)</div>
+  <table>${cols}<thead>${head}</thead><tbody>${rows}</tbody></table>`)}
 render();
 </script>
 </body>
