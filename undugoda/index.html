@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DH A Undugoda — සායන දත්ත</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;700&family=Noto+Serif+Sinhala:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F3EC;--card:#FFFDF8;--ink:#0F2E2F;--mute:#56666A;--teal:#0F3D3E;--sun:#E8A33D;--line:#E2DCCD;--old:#B9C7C4;--grn:#15803D;--grnbg:#E3F6E8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans Sinhala",system-ui,sans-serif}
+header{background:var(--teal);color:#F6F3EC;padding:20px max(4vw,16px);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header h1{margin:0;font:700 clamp(22px,4vw,34px)/1.25 "Noto Serif Sinhala",Georgia,serif}
+header p{margin:4px 0 0;opacity:.85;font-size:14px}
+.qrbtn{margin-left:auto;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #F6F3EC80;background:transparent;color:#F6F3EC;font:inherit;font-weight:600;cursor:pointer}
+main{max-width:1100px;margin:0 auto;padding:18px max(4vw,16px) 40px}
+.big{background:var(--sun);border-radius:18px;padding:20px 24px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;margin-bottom:16px}
+.big b{font-size:clamp(34px,7vw,52px);line-height:1.1}
+.big span{font-size:16px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+@media(max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.kpi small{color:var(--mute);font-size:14px;display:block}
+.kpi b{display:block;font-size:30px;color:var(--teal);line-height:1.2;white-space:nowrap}
+.kpi .was{font-size:13px;color:var(--mute)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--grnbg);color:var(--grn);margin-top:6px;white-space:nowrap}
+.kpi.na b{color:var(--mute);font-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+h2{margin:0 0 4px;font-size:20px}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--mute);margin:6px 0 14px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.grp{padding:10px 0;border-bottom:1px solid var(--line)}.grp:last-child{border:0}
+.grp h3{margin:0 0 6px;font-size:16px}
+.br{display:grid;grid-template-columns:52px minmax(0,1fr) 80px;gap:10px;align-items:center;margin:4px 0}
+.br span{font-size:14px;color:var(--mute)}.br .n{text-align:right;font-weight:700;color:var(--ink);white-space:nowrap}
+.bar{height:22px;background:#EEE9DD;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;border-radius:6px}
+table{width:100%;border-collapse:collapse}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:14px;color:var(--mute)}td.n,th.n{text-align:right;white-space:nowrap}
+tr.tot td{font-weight:700}
+.scroll{overflow-x:auto}
+footer{text-align:center;color:var(--mute);font-size:13px}
+.qrbox{position:fixed;inset:0;background:#0F2E2Fcc;display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+.qrcard{background:#fff;border-radius:20px;padding:24px;text-align:center;max-width:420px;width:100%}
+.qrcard img{width:100%;max-width:320px;image-rendering:pixelated}
+.qrcard button{min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--teal);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div><h1>DH A Undugoda — සායන දත්ත</h1><p>ජනවාරි 2026 සහ ජනවාරි 2025 සැසඳීම</p></div><button type="button" class="qrbtn" id="qrb">📱 QR එක</button></header>
+<div class="qrbox" id="qrbox" hidden><div class="qrcard"><h2>මේ dashboard එකේ QR එක</h2><img id="qrimg" alt="Dashboard QR code"><p style="font-size:14px;color:#56666A">Scan කරලා phone එකෙන් බලන්න.</p><button type="button" id="qrc">වහන්න</button></div></div>
+<main>
+  <div class="big"><b id="tot">–</b><span id="totsub"></span></div>
+  <div class="kpis" id="kpis"></div>
+  <section class="card">
+    <h2>සායන අනුව සැසඳීම</h2>
+    <div class="legend"><span><i style="background:var(--old)"></i>ජනවාරි 2025</span><span><i style="background:var(--teal)"></i>ජනවාරි 2026</span></div>
+    <div id="bars"></div>
+  </section>
+  <section class="card">
+    <h2>වගුව</h2>
+    <div class="scroll"><table id="tbl"></table></div>
+  </section>
+  <footer>OPD දත්ත තවම ඇතුළත් කර නැත · DH A Undugoda</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const PAGE_URL = "https://chandimallakshitha93-maker.github.io/medicines/undugoda/";
+const DATA = [
+  { name: "OPD", y2025: null, y2026: null },
+  { name: "Medical Clinic", y2025: 5000, y2026: 10000 },
+  { name: "Diabetic Clinic", y2025: 6000, y2026: 15000 },
+  { name: "MCH Clinic", y2025: 7000, y2026: 20000 }
+];
+const $ = s => document.querySelector(s);
+const num = n => Number(n).toLocaleString('en-US');
+const pct = (a, b) => Math.round((b - a) / a * 100);
+const has = DATA.filter(d => d.y2026 != null);
+const t25 = has.reduce((s, d) => s + d.y2025, 0), t26 = has.reduce((s, d) => s + d.y2026, 0);
+$('#tot').textContent = num(t26);
+$('#totsub').textContent = 'ජනවාරි 2026 සායන පැමිණීම් (2025: ' + num(t25) + ' · +' + pct(t25, t26) + '%)';
+$('#kpis').innerHTML = DATA.map(d => d.y2026 == null
+  ? `<div class="kpi na"><small>${d.name}</small><b>දත්ත නෑ</b><span class="was">තවම ඇතුළත් කර නැත</span></div>`
+  : `<div class="kpi"><small>${d.name}</small><b>${num(d.y2026)}</b><span class="was">2025: ${num(d.y2025)}</span><br><span class="tag">▲ ${pct(d.y2025, d.y2026)}% වැඩිවීම</span></div>`).join('');
+const max = Math.max(...has.map(d => d.y2026));
+$('#bars').innerHTML = has.map(d => `<div class="grp"><h3>${d.name}</h3>
+  <div class="br"><span>2025</span><div class="bar"><i style="width:${d.y2025 / max * 100}%;background:var(--old)"></i></div><span class="n">${num(d.y2025)}</span></div>
+  <div class="br"><span>2026</span><div class="bar"><i style="width:${d.y2026 / max * 100}%;background:var(--teal)"></i></div><span class="n">${num(d.y2026)}</span></div></div>`).join('');
+$('#tbl').innerHTML = `<tr><th>සායනය</th><th class="n">ජන 2025</th><th class="n">ජන 2026</th><th class="n">වෙනස</th></tr>` +
+  has.map(d => `<tr><td>${d.name}</td><td class="n">${num(d.y2025)}</td><td class="n">${num(d.y2026)}</td><td class="n">+${num(d.y2026 - d.y2025)} (+${pct(d.y2025, d.y2026)}%)</td></tr>`).join('') +
+  `<tr class="tot"><td>එකතුව</td><td class="n">${num(t25)}</td><td class="n">${num(t26)}</td><td class="n">+${num(t26 - t25)} (+${pct(t25, t26)}%)</td></tr>`;
+function qr() {
+  if (typeof qrcode === 'undefined') return;
+  const q = qrcode(0, 'M'); q.addData(PAGE_URL); q.make();
+  const n = q.getModuleCount(), s = 10, c = document.createElement('canvas'); c.width = c.height = (n + 8) * s;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#000';
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect((k + 4) * s, (r + 4) * s, s, s);
+  $('#qrimg').src = c.toDataURL();
+}
+$('#qrb').onclick = () => { qr(); $('#qrbox').hidden = false; };
+$('#qrc').onclick = () => { $('#qrbox').hidden = true; };
+}
+</script>
+</body>
+</html>
