@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>සෞඛ්‍ය තොරතුරු</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;700&family=Noto+Serif+Sinhala:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F3EC;--card:#FFFDF8;--ink:#0F2E2F;--mute:#56666A;--teal:#0F3D3E;--sun:#E8A33D;--sunk:#9A5B0B;--line:#E2DCCD;--red:#B42318;--redbg:#FDE5E1;--grn:#15803D;--grnbg:#E3F6E8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans Sinhala",system-ui,sans-serif}
+header{background:var(--teal);color:#F6F3EC;padding:18px max(4vw,16px)}
+header h1{margin:0;font:700 clamp(22px,4vw,32px)/1.25 "Noto Serif Sinhala",Georgia,serif}
+header p{margin:4px 0 0;opacity:.85;font-size:14px}
+.note{background:#FFF3D6;color:#6B4206;font-size:14px;padding:8px max(4vw,16px)}
+.note:empty{display:none}
+main{max-width:1200px;margin:0 auto;padding:18px max(4vw,16px) 40px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+@media(max-width:640px){.kpis{grid-template-columns:1fr}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px}
+.kpi small{color:var(--mute);font-size:13px}.kpi b{display:block;font-size:30px;color:var(--teal);line-height:1.2;white-space:nowrap}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--teal);color:#F6F3EC;border-color:var(--teal)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+[hidden]{display:none!important}
+h2{margin:0 0 12px;font-size:20px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.day{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.day:last-child{border:0}
+.date{background:var(--teal);color:#F6F3EC;border-radius:12px;text-align:center;padding:8px 4px;line-height:1.2;align-self:start}
+.date b{display:block;font-size:26px}.date span{font-size:13px}
+.date.today{background:var(--sun);color:var(--ink)}
+.ev{padding:4px 0}.ev b{display:block}.ev span{font-size:14px;color:var(--mute)}
+.pr{padding:12px 0;border-bottom:1px solid var(--line)}.pr:last-child{border:0}
+.pr .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pr .top span{font-size:14px;color:var(--mute)}
+.bar{height:14px;background:#EAE5D8;border-radius:99px;overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--teal);border-radius:99px}
+.tag{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.r{background:var(--redbg);color:var(--red)}.g{background:var(--grnbg);color:var(--grn)}
+.hb{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0}
+.hb .bar{margin:0}.hb .n{font-weight:700;white-space:nowrap;text-align:right}
+.trend{width:100%;height:220px;display:block}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.empty{color:var(--mute);text-align:center;padding:20px 0}
+.qrbtn{margin-left:auto;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #F6F3EC80;background:transparent;color:#F6F3EC;font:inherit;font-weight:600;cursor:pointer}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.qrbox{position:fixed;inset:0;background:#0F2E2Fcc;display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+.qrcard{background:#fff;color:#0F2E2F;border-radius:20px;padding:24px;text-align:center;max-width:420px;width:100%}
+.qrcard img{width:100%;max-width:320px;image-rendering:pixelated}
+.qrcard button{min-height:44px;padding:0 20px;border-radius:999px;border:0;background:#0F3D3E;color:#fff;font:inherit;font-weight:600;cursor:pointer;margin-top:8px}
+footer{text-align:center;color:var(--mute);font-size:13px;margin-top:20px}
+</style>
+</head>
+<body>
+<header><div><h1 id="title">සෞඛ්‍ය තොරතුරු</h1><p id="upd"></p></div><button type="button" class="qrbtn" id="qrb">📱 QR එක</button></header>
+<div class="qrbox" id="qrbox" hidden><div class="qrcard"><h2>මේ dashboard එකේ QR එක</h2><img id="qrimg" alt="Dashboard QR code"><p style="font-size:14px;color:#56666A">Scan කරලා phone එකෙන් බලන්න. Print කරන්න image එක long-press / right-click කරලා save කරන්න.</p><button type="button" id="qrc">වහන්න</button></div></div>
+<div class="note" id="note"></div>
+<main>
+  <div class="kpis">
+    <div class="kpi"><small>ලබන දින 7 සායන</small><b id="k1">–</b></div>
+    <div class="kpi"><small>ක්‍රියාත්මක ව්‍යාපෘති</small><b id="k2">–</b></div>
+    <div class="kpi"><small id="k3l">පසුගිය මාසයේ OPD</small><b id="k3">–</b></div>
+  </div>
+  <div class="tabs" id="tabs">
+    <button type="button" data-v="c" class="on">📅 සායන දින</button>
+    <button type="button" data-v="p">📌 ව්‍යාපෘති</button>
+    <button type="button" data-v="o">📊 OPD සංඛ්‍යා</button>
+  </div>
+
+  <section class="card" id="vc">
+    <h2>ඉදිරි සායන</h2>
+    <div class="filters"><select id="fi"></select><select id="fc"></select></div>
+    <div id="clist"><p class="empty">Loading…</p></div>
+  </section>
+
+  <section class="card" id="vp" hidden>
+    <h2>ව්‍යාපෘති ප්‍රගතිය</h2>
+    <div id="plist"></div>
+  </section>
+
+  <section id="vo" hidden>
+    <div class="filters"><select id="fm"></select></div>
+    <div class="grid2">
+      <div class="card"><h2 id="oh">ආයතන අනුව OPD</h2><div id="obars"></div></div>
+      <div class="card"><h2>මාසික OPD — එකතුව</h2><svg class="trend" id="trend" role="img" aria-label="Monthly OPD trend"></svg></div>
+    </div>
+  </section>
+  <footer>තොරතුරු බලන්න විතරයි · දත්ත යාවත්කාලීන කරන්නේ RDHS කාර්ය මණ්ඩලය</footer>
+</main>
+
+<script type="application/json" id="data">
+{
+ "title": "RDHS කෑගල්ල — සෞඛ්‍ය තොරතුරු",
+ "note": "⚠ මෙහි ඇත්තේ උදාහරණ (sample) දත්ත පමණි.",
+ "updated": "2026-12-07",
+ "clinics": [
+  {
+   "date": "2026-12-08",
+   "clinic": "MCH සායනය",
+   "inst": "DH A Undugoda",
+   "time": "8.00 - 12.00",
+   "place": "MOH කාර්යාලය"
+  },
+  {
+   "date": "2026-12-09",
+   "clinic": "NCD / HLC සායනය",
+   "inst": "BH(B) Mawanella",
+   "time": "8.30 - 12.30",
+   "place": "OPD ගොඩනැගිල්ල"
+  },
+  {
+   "date": "2026-12-10",
+   "clinic": "දන්ත සායනය",
+   "inst": "BH(A) Karawanella",
+   "time": "9.00 - 1.00",
+   "place": "දන්ත ඒකකය"
+  },
+  {
+   "date": "2026-12-10",
+   "clinic": "Well Woman සායනය",
+   "inst": "DH A Deraniyagala",
+   "time": "8.00 - 12.00",
+   "place": "සායන ශාලාව"
+  },
+  {
+   "date": "2026-12-11",
+   "clinic": "ප්‍රතිශක්තිකරණ සායනය",
+   "inst": "DH A Rambukkana",
+   "time": "8.00 - 11.00",
+   "place": "MOH කාර්යාලය"
+  },
+  {
+   "date": "2026-12-12",
+   "clinic": "මානසික සෞඛ්‍ය සායනය",
+   "inst": "BH(B) Warakapola",
+   "time": "9.00 - 12.00",
+   "place": "සායන ශාලාව"
+  },
+  {
+   "date": "2026-12-15",
+   "clinic": "MCH සායනය",
+   "inst": "DH A Aranayaka",
+   "time": "8.00 - 12.00",
+   "place": "MOH කාර්යාලය"
+  },
+  {
+   "date": "2026-12-16",
+   "clinic": "NCD / HLC සායනය",
+   "inst": "DH A Kithulgala",
+   "time": "8.30 - 12.30",
+   "place": "HLC ඒකකය"
+  },
+  {
+   "date": "2026-12-17",
+   "clinic": "දන්ත සායනය",
+   "inst": "BH(B) Mawanella",
+   "time": "9.00 - 1.00",
+   "place": "දන්ත ඒකකය"
+  },
+  {
+   "date": "2026-12-18",
+   "clinic": "ප්‍රතිශක්තිකරණ සායනය",
+   "inst": "DH A Undugoda",
+   "time": "8.00 - 11.00",
+   "place": "MOH කාර්යාලය"
+  },
+  {
+   "date": "2026-12-22",
+   "clinic": "Well Woman සායනය",
+   "inst": "BH(A) Karawanella",
+   "time": "8.00 - 12.00",
+   "place": "සායන ශාලාව"
+  },
+  {
+   "date": "2027-01-05",
+   "clinic": "NCD / HLC සායනය",
+   "inst": "DH A Deraniyagala",
+   "time": "8.30 - 12.30",
+   "place": "HLC ඒකකය"
+  },
+  {
+   "date": "2027-01-06",
+   "clinic": "MCH සායනය",
+   "inst": "BH(B) Warakapola",
+   "time": "8.00 - 12.00",
+   "place": "MOH කාර්යාලය"
+  },
+  {
+   "date": "2027-01-07",
+   "clinic": "මානසික සෞඛ්‍ය සායනය",
+   "inst": "BH(A) Karawanella",
+   "time": "9.00 - 12.00",
+   "place": "සායන ශාලාව"
+  }
+ ],
+ "projects": [
+  {
+   "name": "පාසල් දන්ත පරීක්ෂණ වැඩසටහන",
+   "unit": "Oral Health",
+   "target": 120,
+   "done": 84,
+   "end": "2026-12-31"
+  },
+  {
+   "name": "HLC screening — වයස 40+",
+   "unit": "NCD",
+   "target": 5000,
+   "done": 3610,
+   "end": "2027-03-31"
+  },
+  {
+   "name": "ඩෙංගු මදුරු බෝවන ස්ථාන සමීක්ෂණ",
+   "unit": "Entomology",
+   "target": 900,
+   "done": 770,
+   "end": "2026-12-20"
+  },
+  {
+   "name": "පාසල් වෛද්‍ය පරීක්ෂණ",
+   "unit": "School Health",
+   "target": 210,
+   "done": 150,
+   "end": "2027-02-28"
+  },
+  {
+   "name": "5S සහතික කිරීම — ආයතන",
+   "unit": "Quality",
+   "target": 19,
+   "done": 11,
+   "end": "2027-06-30"
+  },
+  {
+   "name": "ප්‍රජා සෞඛ්‍ය දැනුවත් කිරීම් වැඩසටහන්",
+   "unit": "Health Education",
+   "target": 60,
+   "done": 47,
+   "end": "2026-12-31"
+  }
+ ],
+ "opd": [
+  {
+   "month": "2026-07",
+   "inst": "BH(A) Karawanella",
+   "opd": 9454
+  },
+  {
+   "month": "2026-07",
+   "inst": "BH(B) Mawanella",
+   "opd": 7829
+  },
+  {
+   "month": "2026-07",
+   "inst": "BH(B) Warakapola",
+   "opd": 6949
+  },
+  {
+   "month": "2026-07",
+   "inst": "DH A Undugoda",
+   "opd": 2643
+  },
+  {
+   "month": "2026-07",
+   "inst": "DH A Deraniyagala",
+   "opd": 2994
+  },
+  {
+   "month": "2026-07",
+   "inst": "DH A Rambukkana",
+   "opd": 2833
+  },
+  {
+   "month": "2026-08",
+   "inst": "BH(A) Karawanella",
+   "opd": 9652
+  },
+  {
+   "month": "2026-08",
+   "inst": "BH(B) Mawanella",
+   "opd": 7028
+  },
+  {
+   "month": "2026-08",
+   "inst": "BH(B) Warakapola",
+   "opd": 7075
+  },
+  {
+   "month": "2026-08",
+   "inst": "DH A Undugoda",
+   "opd": 2944
+  },
+  {
+   "month": "2026-08",
+   "inst": "DH A Deraniyagala",
+   "opd": 3614
+  },
+  {
+   "month": "2026-08",
+   "inst": "DH A Rambukkana",
+   "opd": 3322
+  },
+  {
+   "month": "2026-09",
+   "inst": "BH(A) Karawanella",
+   "opd": 9102
+  },
+  {
+   "month": "2026-09",
+   "inst": "BH(B) Mawanella",
+   "opd": 7308
+  },
+  {
+   "month": "2026-09",
+   "inst": "BH(B) Warakapola",
+   "opd": 6459
+  },
+  {
+   "month": "2026-09",
+   "inst": "DH A Undugoda",
+   "opd": 2980
+  },
+  {
+   "month": "2026-09",
+   "inst": "DH A Deraniyagala",
+   "opd": 3331
+  },
+  {
+   "month": "2026-09",
+   "inst": "DH A Rambukkana",
+   "opd": 2826
+  },
+  {
+   "month": "2026-10",
+   "inst": "BH(A) Karawanella",
+   "opd": 10153
+  },
+  {
+   "month": "2026-10",
+   "inst": "BH(B) Mawanella",
+   "opd": 7317
+  },
+  {
+   "month": "2026-10",
+   "inst": "BH(B) Warakapola",
+   "opd": 6835
+  },
+  {
+   "month": "2026-10",
+   "inst": "DH A Undugoda",
+   "opd": 3070
+  },
+  {
+   "month": "2026-10",
+   "inst": "DH A Deraniyagala",
+   "opd": 3131
+  },
+  {
+   "month": "2026-10",
+   "inst": "DH A Rambukkana",
+   "opd": 3115
+  },
+  {
+   "month": "2026-11",
+   "inst": "BH(A) Karawanella",
+   "opd": 10249
+  },
+  {
+   "month": "2026-11",
+   "inst": "BH(B) Mawanella",
+   "opd": 8329
+  },
+  {
+   "month": "2026-11",
+   "inst": "BH(B) Warakapola",
+   "opd": 6787
+  },
+  {
+   "month": "2026-11",
+   "inst": "DH A Undugoda",
+   "opd": 2698
+  },
+  {
+   "month": "2026-11",
+   "inst": "DH A Deraniyagala",
+   "opd": 2995
+  },
+  {
+   "month": "2026-11",
+   "inst": "DH A Rambukkana",
+   "opd": 3264
+  }
+ ]
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+let D = null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = n => Number(n).toLocaleString('en-US');
+const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d.getTime(); };
+const DAYS = ['ඉරිදා','සඳුදා','අඟහරුවාදා','බදාදා','බ්‍රහස්පතින්දා','සිකුරාදා','සෙනසුරාදා'];
+const MON = ['ජන','පෙබ','මාර්','අප්‍රේ','මැයි','ජූනි','ජූලි','අගෝ','සැප්','ඔක්','නොවැ','දෙසැ'];
+const mlabel = m => { const p = m.split('-'); return (MON[Number(p[1]) - 1] || p[1]) + ' ' + p[0]; };
+const opts = (el, first, list) => { el.innerHTML = `<option value="">${esc(first)}</option>` + list.map(x => `<option>${esc(x)}</option>`).join(''); };
+
+function clinics() {
+  const t = today(), fi = $('#fi').value, fc = $('#fc').value;
+  const list = D.clinics.filter(c => c.date >= t && (!fi || c.inst === fi) && (!fc || c.clinic === fc)).sort((a, b) => a.date - b.date);
+  const g = {};
+  list.forEach(c => (g[c.date] = g[c.date] || []).push(c));
+  const keys = Object.keys(g);
+  $('#clist').innerHTML = keys.length ? keys.map(k => {
+    const d = new Date(Number(k));
+    return `<div class="day"><div class="date ${Number(k) === t ? 'today' : ''}"><b>${d.getDate()}</b><span>${MON[d.getMonth()]}<br>${DAYS[d.getDay()]}</span></div><div>${g[k].map(c =>
+      `<div class="ev"><b>${esc(c.clinic)}</b><span>${esc(c.inst)} · ${esc(c.time)}${c.place ? ' · ' + esc(c.place) : ''}</span></div>`).join('')}</div></div>`;
+  }).join('') : '<p class="empty">ඉදිරි සායන නෑ</p>';
+}
+
+function projects() {
+  $('#plist').innerHTML = D.projects.length ? D.projects.map(p => {
+    const pc = p.target ? Math.min(100, Math.round(p.done / p.target * 100)) : 0;
+    const days = p.end ? Math.round((p.end - today()) / 864e5) : null;
+    const late = days !== null && days < 30 && pc < 90;
+    return `<div class="pr"><div class="top"><b>${esc(p.name)}</b><span>${esc(p.unit)}</span></div>
+      <div class="bar"><i style="width:${Math.max(2, pc)}%"></i></div>
+      <div class="top"><span>${num(p.done)} / ${num(p.target)} · <b>${pc}%</b></span>
+      <span class="tag ${late ? 'r' : 'g'}">${days === null ? '' : days < 0 ? 'කාලය ඉකුත්' : 'දින ' + days + ' ඉතුරුයි'}${late ? ' · අවධානය' : ''}</span></div></div>`;
+  }).join('') : '<p class="empty">ව්‍යාපෘති නෑ</p>';
+}
+
+function opd() {
+  const m = $('#fm').value;
+  const rows = D.opd.filter(r => r.month === m).sort((a, b) => b.opd - a.opd);
+  const max = Math.max(1, ...rows.map(r => r.opd));
+  $('#oh').textContent = 'ආයතන අනුව OPD — ' + (m ? mlabel(m) : '');
+  $('#obars').innerHTML = rows.length ? rows.map(r => `<div class="hb"><span>${esc(r.inst)}</span><div class="bar"><i style="width:${r.opd / max * 100}%"></i></div><span class="n">${num(r.opd)}</span></div>`).join('') : '<p class="empty">දත්ත නෑ</p>';
+  drawTrend();
+}
+
+function drawTrend() {
+  const s = $('#trend'), W = s.clientWidth || 500, H = s.clientHeight || 220, P = 36;
+  const months = [...new Set(D.opd.map(r => r.month))].sort();
+  const tot = months.map(m => D.opd.filter(r => r.month === m).reduce((a, r) => a + r.opd, 0));
+  if (!months.length) { s.innerHTML = ''; return; }
+  const max = Math.max(...tot) * 1.1, min = Math.min(...tot) * 0.85;
+  const x = i => P + (months.length === 1 ? (W - 2 * P) / 2 : i * (W - 2 * P) / (months.length - 1));
+  const y = v => H - P - (v - min) / (max - min || 1) * (H - 2 * P);
+  const pts = tot.map((v, i) => `${x(i)},${y(v)}`).join(' ');
+  s.innerHTML = `<polyline points="${pts}" fill="none" stroke="#0F3D3E" stroke-width="3"/>` +
+    tot.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="#E8A33D"/>` +
+      (W > 420 || i % 2 === 0 ? `<text x="${x(i)}" y="${H - 10}" text-anchor="middle" font-size="12" fill="#56666A">${esc(mlabel(months[i]))}</text>` : '') +
+      `<text x="${x(i)}" y="${y(v) - 12}" text-anchor="middle" font-size="12" font-weight="700" fill="#0F2E2F">${num(v)}</text>`).join('');
+}
+const ro = new ResizeObserver(() => { if (D && !$('#vo').hidden) drawTrend(); });
+ro.observe($('#trend'));
+
+function view(v) {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $('#vc').hidden = v !== 'c'; $('#vp').hidden = v !== 'p'; $('#vo').hidden = v !== 'o';
+  if (v === 'o') drawTrend();
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => view(b.dataset.v));
+['#fi', '#fc'].forEach(s => $(s).addEventListener('change', clinics));
+$('#fm').addEventListener('change', opd);
+
+function render() {
+  $('#title').textContent = D.title;
+  $('#note').textContent = D.note;
+  const t = today();
+  $('#k1').textContent = D.clinics.filter(c => c.date >= t && c.date < t + 7 * 864e5).length;
+  $('#k2').textContent = D.projects.length;
+  const months = [...new Set(D.opd.map(r => r.month))].sort();
+  const last = months[months.length - 1];
+  $('#k3l').textContent = 'OPD — ' + (last ? mlabel(last) : '');
+  $('#k3').textContent = last ? num(D.opd.filter(r => r.month === last).reduce((a, r) => a + r.opd, 0)) : '–';
+  const fiv = $('#fi').value, fcv = $('#fc').value, fmv = $('#fm').value;
+  opts($('#fi'), 'සියලු ආයතන', [...new Set(D.clinics.map(c => c.inst))].sort());
+  opts($('#fc'), 'සියලු සායන', [...new Set(D.clinics.map(c => c.clinic))].sort());
+  $('#fm').innerHTML = months.slice().reverse().map(m => `<option value="${esc(m)}">${esc(mlabel(m))}</option>`).join('');
+  $('#fi').value = fiv; $('#fc').value = fcv; if (fmv) $('#fm').value = fmv;
+  clinics(); projects(); opd();
+}
+
+const PAGE_URL = "https://chandimallakshitha93-maker.github.io/medicines/dashboard/";
+function qr() {
+  if (typeof qrcode === 'undefined') return;
+  const q = qrcode(0, 'M'); q.addData(PAGE_URL); q.make();
+  const n = q.getModuleCount(), s = 10, c = document.createElement('canvas'); c.width = c.height = (n + 8) * s;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#000';
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect((k + 4) * s, (r + 4) * s, s, s);
+  $('#qrimg').src = c.toDataURL();
+}
+$('#qrb').onclick = () => { qr(); $('#qrbox').hidden = false; };
+$('#qrc').onclick = () => { $('#qrbox').hidden = true; };
+const RAW = JSON.parse(document.getElementById('data').textContent);
+const ms = s => { const p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).getTime(); };
+D = { title: RAW.title, note: RAW.note,
+  clinics: RAW.clinics.map(c => ({ ...c, date: ms(c.date) })),
+  projects: RAW.projects.map(p => ({ ...p, end: p.end ? ms(p.end) : 0 })),
+  opd: RAW.opd };
+render();
+$('#upd').textContent = 'අවසන් වරට යාවත්කාලීන කළේ: ' + RAW.updated;
+}
+</script>
+</body>
+</html>
